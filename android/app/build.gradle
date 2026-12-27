@@ -1,0 +1,34 @@
+plugins { id "com.android.application" }
+
+def cfg = new groovy.json.JsonSlurper().parse(rootProject.file("../web/config.json"))
+def page = System.getenv("PAGE_URL") ?: ""
+if (page && !page.endsWith("/")) page += "/"
+
+android {
+    namespace "pt.familia.trofeus"
+    compileSdk 34
+    defaultConfig {
+        applicationId "pt.familia.trofeus"
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
+        versionName "1.0"
+        buildConfigField "String", "PAGE_URL", "\"${page}\""
+        buildConfigField "String", "DB_URL", "\"${(cfg.databaseURL ?: '').replaceAll('/+$', '')}\""
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        familia {
+            storeFile rootProject.file("familia.keystore")
+            storePassword "familia"
+            keyAlias "familia"
+            keyPassword "familia"
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.familia } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { checkReleaseBuilds false }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Troféus</string>
+    <string name="widget_name">Vitrine de troféus</string>
+    <string name="widget_desc">Os troféus que escolheres, no tamanho que quiseres</string>
+    <string name="pin_help">Toca sem largar no ecrã principal, escolhe Widgets e procura Troféus.</string>
+    <color name="pine">#17352B</color>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/pine</item>
+        <item name="android:statusBarColor">@color/pine</item>
+        <item name="android:navigationBarColor">#10281F</item>
+    </style>
+</resources>

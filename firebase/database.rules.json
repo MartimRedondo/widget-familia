@@ -1,0 +1,27 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admin": {
+      ".read": "auth != null",
+      ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+    },
+    "votes": {
+      ".read": "auth != null && root.child('admin').val() === auth.uid",
+      ".write": "auth != null && root.child('admin').val() === auth.uid",
+      "$ev": {
+        "$cat": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && newData.exists() && root.child('events/' + $ev + '/cats/' + $cat + '/status').val() === 'open'",
+            ".validate": "newData.isString() && root.child('events/' + $ev + '/cats/' + $cat + '/opts/' + newData.val()).exists()"
+          }
+        }
+      }
+    },
+    "events": {
+      ".read": true,
+      ".write": "auth != null && root.child('admin').val() === auth.uid"
+    }
+  }
+}
