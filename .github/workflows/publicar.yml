@@ -1,0 +1,52 @@
+name: Publicar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirmar config.json
+        run: |
+          for k in apiKey authDomain databaseURL projectId appId; do
+            v=$(jq -r --arg k "$k" '.[$k] // ""' web/config.json)
+            if [ -z "$v" ]; then echo "::error file=web/config.json::Falta preencher $k"; exit 1; fi
+          done
+      - id: pages
+        uses: actions/configure-pages@v5
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.10.2" }
+      # A chave fica em cache para que um APK novo atualize o antigo sem desinstalar.
+      - id: key
+        uses: actions/cache@v4
+        with:
+          path: android/familia.keystore
+          key: familia-keystore-v1
+      - if: steps.key.outputs.cache-hit != 'true'
+        run: >-
+          keytool -genkeypair -keystore android/familia.keystore -alias familia
+          -storepass familia -keypass familia -keyalg RSA -keysize 2048
+          -validity 10000 -dname "CN=Trofeus"
+      - name: Compilar APK
+        working-directory: android
+        env:
+          PAGE_URL: ${{ steps.pages.outputs.base_url }}
+        run: gradle --no-daemon assembleRelease
+      - run: cp android/app/build/outputs/apk/release/app-release.apk web/trofeus.apk
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web }
+      - id: deploy
+        uses: actions/deploy-pages@v4
